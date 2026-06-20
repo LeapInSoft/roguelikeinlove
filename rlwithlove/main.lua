@@ -1,9 +1,14 @@
 -- RL With Love
 
 local ecs = require("vendor.evolved")
-local F = require("ecs.fragments")
-local G = require("ecs.groups")
+local F = require("ecs.constants.fragments")
+local G = require("ecs.constants.groups")
 local rendering_system = require("ecs.systems.rendering")
+
+local scene_manager = {
+    createStartScene = require("ecs.scenes.start")
+}
+local current_scene = nil
 
 function love.load()
     -- Seed RNG
@@ -11,19 +16,8 @@ function love.load()
 
     ecs.spawn(rendering_system)
 
-    -- Temp test Spawn
-    ecs.spawn({
-        [ecs.NAME] = "Entity.Test",
-        [F.TilePosition] = { x = 5, y = 5 },
-        [F.Renderable] = { char = "#", color = { 1, 0, 0 } }
-    })
-
-    ecs.spawn({
-        [ecs.NAME] = "Entity.Test2",
-        [F.TilePosition] = { x = 5, y = 5 },
-        [F.VisualPosition] = { vx = 100, vy = 100 },
-        [F.Renderable] = { char = "@", color = { 0, 1, 1 } }
-    })
+    -- Create a new scene
+    current_scene = scene_manager.createStartScene()
 end
 
 function love.update(dt)
@@ -35,7 +29,13 @@ function love.draw()
 end
 
 function love.keypressed(key, scancode, isrepeat)
-    
+    if key == "escape" and current_scene then
+        current_scene:destroy()
+        current_scene = nil
+    end
+    if key == "space" and not current_scene then
+        current_scene = scene_manager.createStartScene()
+    end
 end
 
 function love.resize(w, h)

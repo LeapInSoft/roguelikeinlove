@@ -1,6 +1,6 @@
 local ecs = require("vendor.evolved")
-local F = require("ecs.fragments")
-local G = require("ecs.groups")
+local F = require("ecs.constants.fragments")
+local G = require("ecs.constants.groups")
 
 local TILE_SIZE = 16
 
