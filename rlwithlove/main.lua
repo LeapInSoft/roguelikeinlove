@@ -7,19 +7,24 @@ local rendering_system = require("ecs.systems.rendering")
 
 
 local scene_manager = {
-    go = nil,
     currentScene = nil,
     createStartScene = require("ecs.scenes.start"),
     createGameScene = require("ecs.scenes.game")
 }
-scene_manager.go = function (scene)
+
+local function nextScene (scene)
+    print("Next scene: " .. scene)
     if scene_manager.currentScene then
         scene_manager.currentScene:destroy()
+        scene_manager.currentScene = nil
     end
-    scene_manager.currentScene = scene
+    if type(scene_manager[scene]) == "function" then
+        scene_manager.currentScene = scene_manager[scene](nextScene)
+    else
+        print("Scene not found: " .. scene)
+    end
 end
 
-local current_scene = nil
 
 function love.load()
     -- Seed RNG
@@ -28,9 +33,7 @@ function love.load()
     ecs.spawn(rendering_system)
 
     -- Create a new scene
-    scene_manager.currentScene = scene_manager.createStartScene(function(scene)
-        scene_manager.go(scene_manager.createGameScene())
-    end)
+    nextScene("createStartScene")
 end
 
 function love.update(dt)
