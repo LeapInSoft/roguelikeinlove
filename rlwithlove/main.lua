@@ -14,13 +14,15 @@ function love.load()
     -- Temp test Spawn
     ecs.spawn({
         [ecs.NAME] = "Entity.Test",
-        [F.TilePosition] = { x = 5, y = 5 }
+        [F.TilePosition] = { x = 5, y = 5 },
+        [F.Renderable] = { char = "#", color = { 1, 0, 0 } }
     })
 
     ecs.spawn({
         [ecs.NAME] = "Entity.Test2",
         [F.TilePosition] = { x = 5, y = 5 },
-        [F.VisualPosition] = { vx = 100, vy = 100 }
+        [F.VisualPosition] = { vx = 100, vy = 100 },
+        [F.Renderable] = { char = "@", color = { 0, 1, 1 } }
     })
 end
 

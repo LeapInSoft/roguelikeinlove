@@ -17,4 +17,9 @@ F.VisualPosition = ecs.spawn {
     [ecs.DEFAULT] = { vx = 0, vy = 0 }
 }
 
+F.Renderable = ecs.spawn {
+    [ecs.NAME] = "Component.Renderable",
+    [ecs.DEFAULT] = { char = ".", color = { 0, 0, 0 } }
+}
+
 return F
