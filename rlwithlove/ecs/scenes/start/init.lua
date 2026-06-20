@@ -3,7 +3,7 @@ local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
 
-local Scene = require("ecs.scenes.scene")
+local Scene = require("ecs.lib.scene")
 
 local SCREEN = [[
 ##########################################

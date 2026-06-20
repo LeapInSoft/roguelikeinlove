@@ -2,8 +2,8 @@
 local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
-
-local Scene = require("ecs.scenes.scene")
+local E = require("ecs.scenes.game.entities")
+local Scene = require("ecs.lib.scene")
 
 return function ()
     local scene = Scene:new("GameScene")
@@ -11,13 +11,7 @@ return function ()
         Player = scene:id() 
     }
 
-    scene:spawn({
-        [ecs.NAME] = "Entity.Player",
-        [_F.Player] = true,
-        [F.Renderable] = { char = "@", color = { 1, 1, 1, 1 } },
-        [F.TilePosition] = { x = 1, y = 1 },
-        [F.VisualPosition] = nil
-    })
+    scene:spawn(E.Player(_F))
 
     -- Systemes
     scene:spawn({
@@ -29,8 +23,6 @@ return function ()
             local pos = chunk:components(F.TilePosition)[1]
    
             if key == "up" and not isrepeat then
-                print("Y:" .. pos.y)
-                print("X:" .. pos.x)
                 pos.y = pos.y - 1
             elseif key == "down" and not isrepeat then
                 pos.y = pos.y + 1
