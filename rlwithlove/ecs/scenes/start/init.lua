@@ -61,7 +61,6 @@ return function (nextSceneCallback)
                 pos.y = math.min(max_y, pos.y + 1)
             elseif key == "return" then
                 if pos.y == min_y then
-                    print("Starting new game...")
                     local _ = nextSceneCallback and nextSceneCallback("game")
                 elseif pos.y == min_y + 1 then
                     -- TODO : Load game

@@ -9,7 +9,6 @@ sceneManager.scenes = {
 
 
 local function nextScene (scene)
-    print("Next scene: " .. scene)
     if sceneManager.currentScene then
         sceneManager.currentScene:destroy()
         sceneManager.currentScene = nil
