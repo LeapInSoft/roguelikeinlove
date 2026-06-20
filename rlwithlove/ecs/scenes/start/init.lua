@@ -13,27 +13,34 @@ local SCREEN = [[
 > New Game
   Continue
 ]]
+local NUMBER_OF_CHOICES = 2
 local COLOR_MAP = {
     ["#"] = { 1, 0, 0 },
     [">"] = { 0, 1, 0 },
     ["default"] = { 1, 1, 1 }
 }
-return function ()
+return function (nextSceneCallback)
     local scene = Scene:new("StartScene")
-    local seletor = scene:spawn({})
+    local _F = { Selector = scene:id() }
+    local min_y = 0
+    local max_y = 0
+
     local y = 1
     for line in string.gmatch(SCREEN, "[^\r\n]+") do
         local x = 1
         for char in string.gmatch(line, "[%z\1-\127\194-\244][\128-\191]*") do
             local color = COLOR_MAP[char] or COLOR_MAP["default"]
-            local entitie = {
+            local e = {
                 [F.TilePosition] = { x = x, y = y },
-                [F.Renderable] = { char = char, color = color }
+                [F.Renderable] = { char = char, color = color },
             }
             if char == ">" then
-                entitie[seletor] = true
+---             @diagnostic disable-next-line: assign-type-mismatch
+                e[_F.Selector] = true
+                min_y = y
+                max_y = min_y + NUMBER_OF_CHOICES - 1
             end
-            scene:spawn(entitie)
+            scene:spawn(e)
             x = x + 1
         end
         y = y + 1
@@ -41,19 +48,25 @@ return function ()
 
 
     scene:spawn({
-        [ecs.NAME] = "System.StartSceneSelector",
-        [ecs.GROUP] = G.ON_UPDATE,
-        [ecs.INCLUDES] = { seletor },
-        [ecs.EXECUTE] = function (chunk, _, entity_count, dt)
+        [ecs.NAME] = "System.StartSceneKeyPressed",
+        [ecs.GROUP] = G.ON_KEY_PRESSED,
+        [ecs.INCLUDES] = { _F.Selector },
+        [ecs.EXECUTE] = function (chunk, _, entity_count, key, scancode, isrepeat)
             if entity_count ~= 1 then return end
-            local selector = chunk:components(seletor)[1]
-            for i = 1, entity_count do
-                if love.keyboard.isDown("up") then
-                    selector[F.TilePosition].y = math.max(1, selector[F.TilePosition].y - 1)
-                elseif love.keyboard.isDown("down") then
-                    selector[F.TilePosition].y = math.min(3, selector[F.TilePosition].y + 1)
+            local pos = chunk:components(F.TilePosition)[1]
+   
+            if key == "up" and not isrepeat then
+                pos.y = math.max(min_y, pos.y - 1)
+            elseif key == "down" and not isrepeat then
+                pos.y = math.min(max_y, pos.y + 1)
+            elseif key == "return" then
+                if pos.y == min_y then
+                    local _ = nextSceneCallback and nextSceneCallback(scene)
+                elseif pos.y == min_y + 1 then
+                    -- TODO : Load game
                 end
             end
+
         end
     })
     return scene

@@ -5,9 +5,20 @@ local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
 local rendering_system = require("ecs.systems.rendering")
 
+
 local scene_manager = {
-    createStartScene = require("ecs.scenes.start")
+    go = nil,
+    currentScene = nil,
+    createStartScene = require("ecs.scenes.start"),
+    createGameScene = require("ecs.scenes.game")
 }
+scene_manager.go = function (scene)
+    if scene_manager.currentScene then
+        scene_manager.currentScene:destroy()
+    end
+    scene_manager.currentScene = scene
+end
+
 local current_scene = nil
 
 function love.load()
@@ -17,7 +28,9 @@ function love.load()
     ecs.spawn(rendering_system)
 
     -- Create a new scene
-    current_scene = scene_manager.createStartScene()
+    scene_manager.currentScene = scene_manager.createStartScene(function(scene)
+        scene_manager.go(scene_manager.createGameScene())
+    end)
 end
 
 function love.update(dt)
@@ -29,13 +42,7 @@ function love.draw()
 end
 
 function love.keypressed(key, scancode, isrepeat)
-    if key == "escape" and current_scene then
-        current_scene:destroy()
-        current_scene = nil
-    end
-    if key == "space" and not current_scene then
-        current_scene = scene_manager.createStartScene()
-    end
+    ecs.process_with(G.ON_KEY_PRESSED, key, scancode, isrepeat)
 end
 
 function love.resize(w, h)

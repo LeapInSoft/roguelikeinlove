@@ -10,4 +10,7 @@ G.ON_DRAW = ecs.spawn {
     [ecs.NAME] = "Group.OnDraw",
 }
 
+G.ON_KEY_PRESSED = ecs.spawn {
+    [ecs.NAME] = "Group.OnKeyPressed",
+}
 return G
