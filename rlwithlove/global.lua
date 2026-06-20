@@ -1,0 +1,5 @@
+local GLOBAL = {}
+
+GLOBAL.TILE_SIZE = 16
+
+return GLOBAL

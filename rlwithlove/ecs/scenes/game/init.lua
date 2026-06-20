@@ -1,4 +1,5 @@
 
+local GLOBAL = require("global")
 local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
@@ -57,7 +58,7 @@ return function ()
         end
     })
 
-    local TILE_SIZE = 16
+    local TILE_SIZE = GLOBAL.TILE_SIZE
 
     scene:spawn({
         [ecs.NAME] = "System.GameSceneUpdate",

@@ -1,8 +1,9 @@
+local GLOBAL = require("global")
 local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
 
-local TILE_SIZE = 16
+local TILE_SIZE = GLOBAL.TILE_SIZE
 
 return {
     [ecs.NAME] = "System.Rendering",
