@@ -9,7 +9,7 @@ function E.Player (_F)
         [_F.Player] = true,
         [F.Renderable] = { char = "@", color = { 1, 1, 1, 1 } },
         [F.TilePosition] = { x = 1, y = 1 },
-        [F.VisualPosition] = nil
+        [F.VisualPosition] = { vx = 16, vy = 16 }
     }
 end
 
