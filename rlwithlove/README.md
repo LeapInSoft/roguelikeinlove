@@ -9,3 +9,10 @@ Lib : Stand Alone object and usefull function to use the game
 Ecs : The ecs architecture
  - Fragment used in the application (Tag, Components), they are spawn to be available for entities
  - Systems they are entities with specials fragement, the general rules is don't spawn directly entities
+
+
+ # Entities
+
+ Entities defined in folders "entities" (globaly or by scene) must not be spawn directly but returned by a function to be able to add fragments without modify the original entity.
+
+ We can call that a "factory" for entities or an entity creator.
