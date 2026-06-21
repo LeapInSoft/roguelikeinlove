@@ -3,14 +3,16 @@ local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local E = {}
 
-function E.Player (_F)
+function E.Player (_F, x, y)
     assert(_F.Player, "Player fragment is required")
+    x = x or 1
+    y = y or 1
     return{
         [ecs.NAME] = "Entity.Player",
         [_F.Player] = true,
         [F.Renderable] = { char = "@", color = { 1, 1, 1, 1 } },
-        [F.TilePosition] = { x = 1, y = 1 },
-        [F.VisualPosition] = { vx = GLOBAL.TILE_SIZE, vy = GLOBAL.TILE_SIZE }
+        [F.TilePosition] = { x = x, y = y },
+        [F.VisualPosition] = { vx = x * GLOBAL.TILE_SIZE, vy = y * GLOBAL.TILE_SIZE }
     }
 end
 

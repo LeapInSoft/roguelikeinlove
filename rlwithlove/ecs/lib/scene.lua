@@ -4,7 +4,7 @@ local Scene = {}
 Scene.__index = Scene
 
 function Scene:new(name)
-    return setmetatable({
+    self = setmetatable({
         name = name,
         world = ecs.spawn({
             [ecs.NAME] = "Scene.World." .. name,
@@ -12,8 +12,18 @@ function Scene:new(name)
             [ecs.TAG] = true
         }),
         next = nil,
-        F = {}
+        F = {},
     }, self)
+
+    local state = {}
+    function self:setState(key, value)
+        state[key] = value
+    end
+
+    function self:getState(key)
+        return state[key]
+    end
+    return self
 end
 
 function Scene:addFragment(key)
@@ -21,6 +31,8 @@ function Scene:addFragment(key)
     self.F[key] = id
     return id
 end
+
+
 
 function Scene:spawn(entity)
     entity = entity or {}

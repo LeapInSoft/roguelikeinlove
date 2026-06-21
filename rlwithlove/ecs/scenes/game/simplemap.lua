@@ -31,8 +31,9 @@ function SimpleMap.first(char)
     for y, row in ipairs(_map.tiles) do
         for x, value in ipairs(row) do
             if value.char == "." then
-                return { 
-                    pos = { x, y },
+                return {
+                    x = x,
+                    y = y,
                     value = value
                 }
             end
