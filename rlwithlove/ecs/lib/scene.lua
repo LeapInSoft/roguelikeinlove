@@ -11,8 +11,15 @@ function Scene:new(name)
             [ecs.DESTRUCTION_POLICY] = ecs.DESTRUCTION_POLICY_DESTROY_ENTITY,
             [ecs.TAG] = true
         }),
-        next = nil
+        next = nil,
+        F = {}
     }, self)
+end
+
+function Scene:addFragment(key)
+    local id = self:id()
+    self.F[key] = id
+    return id
 end
 
 function Scene:spawn(entity)

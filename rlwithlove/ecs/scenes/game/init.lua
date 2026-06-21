@@ -4,40 +4,39 @@ local ecs = require("vendor.evolved")
 local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
 local E = require("ecs.scenes.game.entities")
+local S = require("ecs.scenes.game.systems")
 local Scene = require("ecs.lib.scene")
-local AnimQueue = require("lib.animation_queue")
+local simplemap = require("ecs.scenes.game.simplemap")
 
-local MOVES = {
-    up = { dx = 0, dy = -1 },
-    down = { dx = 0, dy = 1 },
-    left = { dx = -1, dy = 0 },
-    right = { dx = 1, dy = 0 }
-}
+
 return function ()
     local scene = Scene:new("GameScene")
     local currentAction = nil
-    local _F = { 
-        Player = scene:id() 
-    }
+    scene:addFragment("Player")
+    scene:addFragment("Floor")
+    local _F = scene.F
 
+    -- Entities & Componants
+    simplemap.init(100, 100)
+    simplemap.map(function (x, y, value)
+        local e = {
+            [F.TilePosition] = { x = x, y = y},
+            [F.Renderable] = value
+        }
+        if value.char == "." then
+            e[_F.Floor] = true
+        else
+            e[F.Impassable] = true
+        end
+        scene:spawn(e)
+    end)
     scene:spawn(E.Player(_F))
 
-    -- Systemes
-    scene:spawn({
-        [ecs.NAME] = "System.GameSceneKeyPressed",
-        [ecs.GROUP] = G.ON_UPDATE,
-        [ecs.INCLUDES] = { _F.Player, F.TilePosition, F.VisualPosition },
-        [ecs.EXECUTE] = function (chunk, _, entity_count, dt)
-            if entity_count ~= 1 then return end
-            if currentAction ~= nil then return end
-            local pos = chunk:components(F.TilePosition)[1]
-            for key, value in pairs(MOVES) do
-                if love.keyboard.isDown(key) then
-                    currentAction = { action = "move", x = pos.x + value.dx, y = pos.y + value.dy }
-                end
-            end
-        end
-    })
+    -- Systems
+    scene:spawn(S.playerInput(scene, function (action)
+        if currentAction ~= nil then return end
+        currentAction = action
+    end))
 
     local TILE_SIZE = GLOBAL.TILE_SIZE
 

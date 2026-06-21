@@ -16,3 +16,11 @@ Ecs : The ecs architecture
  Entities defined in folders "entities" (globaly or by scene) must not be spawn directly but returned by a function to be able to add fragments without modify the original entity.
 
  We can call that a "factory" for entities or an entity creator.
+
+
+ # Animation
+ Duration
+ elapsed
+ on_update
+ on_done
+
