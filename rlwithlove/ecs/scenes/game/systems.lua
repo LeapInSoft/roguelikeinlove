@@ -12,6 +12,20 @@ local MOVES = {
     right = { dx = 1, dy = 0 }
 }
 local TILE_SIZE = GLOBAL.TILE_SIZE
+
+local function hasTile(target)
+    return function(e)
+        local pos = ecs.get(e, F.TilePosition)
+        local name = ecs.get(e, ecs.NAME)
+        if name then print(name) end
+        if not pos then return false end
+        if pos.x == target.x and pos.y == target.y then
+            print("Ok")
+            return true            
+        end
+        return false
+    end
+end
 function S.playerInput(scene)
     local _F = scene.F
     return {
@@ -24,14 +38,18 @@ function S.playerInput(scene)
             if entity_count ~= 1 then return end
             
             local pos = chunk:components(F.TilePosition)[1]
+            
             for key, value in pairs(MOVES) do
                 if love.keyboard.isDown(key) then
+                    local target = { x =  pos.x + value.dx, y = pos.y + value.dy }
+    
+                    local e = scene:firstEntity(hasTile(target), { F.Impassable, F.TilePosition })
+                    if e then return end
                     scene:setState("currentAction", {
-                        action = "move", 
-                        x = pos.x + value.dx, 
-                        y = pos.y + value.dy 
+                        action = "move",
+                        x = target.x,
+                        y = target.y
                     })
-
                 end
             end
         end

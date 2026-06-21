@@ -1,4 +1,5 @@
 local ecs = require("vendor.evolved")
+local F = require("ecs.constants.fragments")
 
 local Scene = {}
 Scene.__index = Scene
@@ -32,6 +33,24 @@ function Scene:addFragment(key)
     return id
 end
 
+function Scene:firstEntity(callback, includes)
+    table.insert(includes, self.world)
+
+    local query = self:spawn({
+        [ecs.INCLUDES] = includes
+    })
+    local printOnce = 0
+    print ("Before query")
+    for chunk, entity_list, entity_count in ecs.execute(query) do
+        print(entity_count)
+        for i = 1, entity_count do
+            if callback(entity_list[i]) then
+                return entity_list[i]
+            end
+        end
+    end
+    return nil
+end
 
 
 function Scene:spawn(entity)

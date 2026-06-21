@@ -20,7 +20,7 @@ function love.load()
     ecs.spawn(rendering_system)
 
     -- Create a new scene
-    sceneManager.nextScene("start")
+    sceneManager.nextScene("game")
 end
 
 function love.update(dt)

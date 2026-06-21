@@ -24,8 +24,10 @@ return function ()
             [F.Renderable] = value
         }
         if value.char == "." then
+            e[ecs.NAME] = "Entity.Floor"
             e[_F.Floor] = true
         else
+            e[ecs.NAME] = "Entity.Wall"
             e[F.Impassable] = true
         end
         scene:spawn(e)
