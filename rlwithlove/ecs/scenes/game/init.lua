@@ -5,7 +5,14 @@ local F = require("ecs.constants.fragments")
 local G = require("ecs.constants.groups")
 local E = require("ecs.scenes.game.entities")
 local Scene = require("ecs.lib.scene")
+local AnimQueue = require("lib.animation_queue")
 
+local MOVES = {
+    up = { dx = 0, dy = -1 },
+    down = { dx = 0, dy = 1 },
+    left = { dx = -1, dy = 0 },
+    right = { dx = 1, dy = 0 }
+}
 return function ()
     local scene = Scene:new("GameScene")
     local currentAction = nil
@@ -18,42 +25,16 @@ return function ()
     -- Systemes
     scene:spawn({
         [ecs.NAME] = "System.GameSceneKeyPressed",
-        [ecs.GROUP] = G.ON_KEY_PRESSED,
-        [ecs.INCLUDES] = { _F.Player, F.TilePosition, F.VisualPosition },
-        [ecs.EXECUTE] = function (chunk, _, entity_count, key, scancode, isrepeat)
-            if entity_count ~= 1 then return end
-            if currentAction ~= nil then return end
-            local pos = chunk:components(F.TilePosition)[1]
-
-            if key == "up" then
-                currentAction = { action = "move", x = pos.x, y = pos.y - 1 }
-            elseif key == "down" then
-                currentAction = { action = "move", x = pos.x, y = pos.y + 1 }
-            elseif key == "left" then
-                currentAction = { action = "move", x = pos.x - 1, y = pos.y }
-            elseif key == "right" then
-                currentAction = { action = "move", x = pos.x + 1, y = pos.y }
-            end
-        end
-    })
-
-    scene:spawn({
-        [ecs.NAME] = "System.GameSceneKeyPressed",
         [ecs.GROUP] = G.ON_UPDATE,
         [ecs.INCLUDES] = { _F.Player, F.TilePosition, F.VisualPosition },
         [ecs.EXECUTE] = function (chunk, _, entity_count, dt)
             if entity_count ~= 1 then return end
             if currentAction ~= nil then return end
             local pos = chunk:components(F.TilePosition)[1]
-
-            if love.keyboard.isDown("up") then
-                currentAction = { action = "move", x = pos.x, y = pos.y - 1 }
-            elseif love.keyboard.isDown("down") then
-                currentAction = { action = "move", x = pos.x, y = pos.y + 1 }
-            elseif love.keyboard.isDown("left") then
-                currentAction = { action = "move", x = pos.x - 1, y = pos.y }
-            elseif love.keyboard.isDown("right") then
-                currentAction = { action = "move", x = pos.x + 1, y = pos.y }
+            for key, value in pairs(MOVES) do
+                if love.keyboard.isDown(key) then
+                    currentAction = { action = "move", x = pos.x + value.dx, y = pos.y + value.dy }
+                end
             end
         end
     })
