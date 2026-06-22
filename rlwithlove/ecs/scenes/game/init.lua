@@ -18,7 +18,7 @@ return function ()
 
     -- Entities & Componants
     simplemap.init(100, 100)
-    simplemap.map(function (x, y, value)
+    simplemap.spawn(function (x, y, value)
         local e = {
             [F.TilePosition] = { x = x, y = y},
             [F.Renderable] = value
@@ -30,7 +30,7 @@ return function ()
             e[ecs.NAME] = "Entity.Wall"
             e[F.Impassable] = true
         end
-        scene:spawn(e)
+        return scene:spawn(e)
     end)
     local startingPoint = simplemap.first(".")
     if startingPoint then
@@ -38,7 +38,7 @@ return function ()
     end
 
     -- Systems
-    scene:spawn(S.playerInput(scene))
+    scene:spawn(S.playerInput(scene, simplemap))
     scene:spawn(S.sceneUpdate(scene))
 
     return scene
