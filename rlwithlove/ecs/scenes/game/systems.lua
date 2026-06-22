@@ -12,7 +12,16 @@ local MOVES = {
     right = { dx = 1, dy = 0 }
 }
 local TILE_SIZE = GLOBAL.TILE_SIZE
-function S.playerInput(scene)
+
+function key()
+    for key, value in pairs(MOVES) do
+        if love.keyboard.isDown(key) then
+            return value
+        end
+    end
+    return nil
+end
+function S.playerInput(scene, gameMap)
     local _F = scene.F
     return {
         [ecs.NAME] = "System.GameSceneKeyPressed",
@@ -24,16 +33,22 @@ function S.playerInput(scene)
             if entity_count ~= 1 then return end
             
             local pos = chunk:components(F.TilePosition)[1]
-            for key, value in pairs(MOVES) do
-                if love.keyboard.isDown(key) then
-                    scene:setState("currentAction", {
-                        action = "move", 
-                        x = pos.x + value.dx, 
-                        y = pos.y + value.dy 
-                    })
-
-                end
-            end
+            local k = key()
+            if not k then return end
+            local target = {
+                x = pos.x + k.dx,
+                y = pos.y + k.dy
+            }
+            local e = gameMap.getEntity(target.x, target.y)
+            if not e then return end
+            local isNotPassable = ecs.has(e, F.Impassable)
+            print(isNotPassable)
+            if isNotPassable then return end
+            scene:setState("currentAction", {
+                action = "move", 
+                x = target.x, 
+                y = target.y
+            })
         end
     }
 end

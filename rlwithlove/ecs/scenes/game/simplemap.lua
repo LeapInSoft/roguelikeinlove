@@ -1,9 +1,18 @@
 
 local SimpleMap = {}
 local _map = {}
+
 SimpleMap.TILES = {
-    floor = { char = ".", color = { 0.5, 0.5, 0.5 } },
-    wall = { char = "#", color = { 1, 0, 0 } }
+    floor = { 
+        char = ".",
+        color = { 0.5, 0.5, 0.5 }, 
+        e = nil 
+    },
+    wall = { 
+        char = "#", 
+        color = { 1, 0, 0 }, 
+        e = nil
+    }
 }
 
 function SimpleMap.init (width, height)
@@ -34,19 +43,27 @@ function SimpleMap.first(char)
                 return {
                     x = x,
                     y = y,
-                    value = value
+                    value = {
+                        char = value.char,
+                        color = value.color,
+                    }
                 }
             end
         end
     end
 end
 
-function SimpleMap.map(callback)
+function SimpleMap.spawn(callback)
     for y, row in ipairs(_map.tiles) do
         for x, value in ipairs(row) do
-            callback(x, y, value)
+            value.e = callback(x, y, value)
         end
     end
+end
+
+function SimpleMap.getEntity(x, y)
+    if y < 1 or x < 1 then return end
+    return _map.tiles[y][x].e
 end
 
 return SimpleMap
