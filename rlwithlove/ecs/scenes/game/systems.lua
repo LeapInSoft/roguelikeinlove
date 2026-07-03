@@ -42,7 +42,6 @@ function S.playerInput(scene, gameMap)
             local e = gameMap.getEntity(target.x, target.y)
             if not e then return end
             local isNotPassable = ecs.has(e, F.Impassable)
-            print(isNotPassable)
             if isNotPassable then return end
             scene:setState("currentAction", {
                 action = "move", 

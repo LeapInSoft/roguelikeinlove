@@ -15,16 +15,19 @@ function Scene:new(name)
         next = nil,
         F = {},
     }, self)
-
-    local state = {}
-    function self:setState(key, value)
-        state[key] = value
-    end
-
-    function self:getState(key)
-        return state[key]
-    end
+    
     return self
+end
+
+function Scene:setState(key, value)
+    self:spawn({
+        
+    })
+    state[key] = value
+end
+
+function Scene:getState(key)
+    return state[key]
 end
 
 function Scene:addFragment(key)
@@ -32,26 +35,6 @@ function Scene:addFragment(key)
     self.F[key] = id
     return id
 end
-
-function Scene:firstEntity(callback, includes)
-    table.insert(includes, self.world)
-
-    local query = self:spawn({
-        [ecs.INCLUDES] = includes
-    })
-    local printOnce = 0
-    print ("Before query")
-    for chunk, entity_list, entity_count in ecs.execute(query) do
-        print(entity_count)
-        for i = 1, entity_count do
-            if callback(entity_list[i]) then
-                return entity_list[i]
-            end
-        end
-    end
-    return nil
-end
-
 
 function Scene:spawn(entity)
     entity = entity or {}
